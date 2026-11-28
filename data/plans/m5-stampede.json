@@ -1,0 +1,98 @@
+{
+  "$comment": "M5 stampede exit scenario (spec S2 17): six regiments of 200 march east on the road; a 60-head herd grazes 44 m from a dry grove whose fire is 108 m from the column's outline (S2 11.2: a fire lit about 100 m from the column spooks a herd grazing 40 m from it). Lightning on the grove at castTick stampedes the herd across the road. The map's own comment puts the grove 100 m beyond the herd, where its fire's fear (about 285) stays under the 700 threshold, so this plan follows the spec.",
+  "version": 0,
+  "map": "m5-stampede",
+  "army": [
+    {
+      "id": "a0",
+      "side": "attacker",
+      "unitType": "infantry",
+      "soldiers": 200,
+      "xMm": 66000,
+      "yMm": 72000,
+      "facingCentiDegrees": 0
+    },
+    {
+      "id": "a1",
+      "side": "attacker",
+      "unitType": "infantry",
+      "soldiers": 200,
+      "xMm": 54000,
+      "yMm": 72000,
+      "facingCentiDegrees": 0
+    },
+    {
+      "id": "a2",
+      "side": "attacker",
+      "unitType": "infantry",
+      "soldiers": 200,
+      "xMm": 42000,
+      "yMm": 72000,
+      "facingCentiDegrees": 0
+    },
+    {
+      "id": "a3",
+      "side": "attacker",
+      "unitType": "infantry",
+      "soldiers": 200,
+      "xMm": 30000,
+      "yMm": 72000,
+      "facingCentiDegrees": 0
+    },
+    {
+      "id": "a4",
+      "side": "attacker",
+      "unitType": "infantry",
+      "soldiers": 200,
+      "xMm": 18000,
+      "yMm": 72000,
+      "facingCentiDegrees": 0
+    },
+    {
+      "id": "a5",
+      "side": "attacker",
+      "unitType": "infantry",
+      "soldiers": 200,
+      "xMm": 6000,
+      "yMm": 72000,
+      "facingCentiDegrees": 0
+    },
+    {
+      "id": "d0",
+      "side": "defender",
+      "unitType": "infantry",
+      "soldiers": 200,
+      "xMm": 440000,
+      "yMm": 72000,
+      "facingCentiDegrees": 18000
+    }
+  ],
+  "terrain": [
+    {
+      "id": "grove",
+      "piece": "grove",
+      "xMm": 240000,
+      "yMm": 220000,
+      "radiusMm": 10000
+    },
+    {
+      "id": "herd",
+      "piece": "herd",
+      "xMm": 240000,
+      "yMm": 170000,
+      "radiusMm": 30000,
+      "animals": 60
+    }
+  ],
+  "casts": [
+    {
+      "id": "bolt",
+      "power": "lightning",
+      "tick": 2600,
+      "xMm": 240000,
+      "yMm": 220000,
+      "radiusMm": 30000,
+      "headingCd": 9000
+    }
+  ]
+}

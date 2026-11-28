@@ -316,8 +316,58 @@ namespace GodGame.Sim
                     : null;
             int dry = _rules.Fields.Water?.DryDepthUm ?? int.MaxValue;
             var terrain = _navigation.Terrain;
-            var directions = field.Directions;
             terrain.CellOf(world.Position[officer], out int x, out int y);
+            if (
+                FindWaterAlong(
+                    world,
+                    r,
+                    rules,
+                    kind,
+                    left,
+                    depth,
+                    codes,
+                    dry,
+                    x,
+                    y,
+                    field.Directions
+                )
+            )
+            {
+                return true;
+            }
+            // When a flood sweeps foot on the direct crossing, the live foot field detours or goes dark: check the dry-ground foot path too.
+            var dryField = _navigation.DryFootMarchField(context.Runner);
+            return dryField != null
+                && FindWaterAlong(
+                    world,
+                    r,
+                    rules,
+                    kind,
+                    left,
+                    depth,
+                    codes,
+                    dry,
+                    x,
+                    y,
+                    dryField.Directions
+                );
+        }
+
+        private bool FindWaterAlong(
+            World world,
+            int r,
+            LayPontoonRules rules,
+            StructureKindRules kind,
+            int left,
+            int[] depth,
+            int[]? codes,
+            int dry,
+            int x,
+            int y,
+            ReadOnlySpan<byte> directions
+        )
+        {
+            var terrain = _navigation.Terrain;
             var path = new List<int> { terrain.Index(x, y) };
             for (int k = 0; k < rules.AheadMm / terrain.CellSizeMm; k++)
             {

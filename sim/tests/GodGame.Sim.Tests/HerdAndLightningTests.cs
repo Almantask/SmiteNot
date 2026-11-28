@@ -396,6 +396,97 @@ public class HerdAndLightningTests
         );
     }
 
+    [TestCase(true)]
+    [TestCase(false)]
+    public void Decision_2026_11_07_ClearingFelledTrees_AFootRegimentClearsATreeIn120sOnlyWhenItClosesTheLastRoute(
+        bool onlyGap
+    )
+    {
+        // S2 D14, section 17: with no Engineers, any foot line regiment clears a felled tree in 120 s (2,400 ticks)
+        // ONLY when it closes an army's last route for some class; otherwise the army goes round.
+        var map = TestBattles.Map(
+            (x, y) =>
+            {
+                if (x < 148 || x > 151)
+                {
+                    return 0;
+                }
+                bool mainGap = y >= 62 && y <= 71; // 15 m gap at y = 93..108 m
+                bool sideGap = !onlyGap && y >= 14 && y <= 25; // second 18 m gap when not the last route
+                return mainGap || sideGap ? 0 : 6_000;
+            },
+            Columns,
+            Rows,
+            zoneMetres: 15
+        );
+        var rules = RepoData.Rules();
+        string army =
+            Reg("a", "attacker", "infantry", 100, 8_000, 100_000)
+            + ","
+            + Reg("d", "defender", "infantry", 50, 443_000, 100_000, 18_000);
+        // Grove just north of the main gap so Lightning at tick 20 fells the tallest tree straight south across it.
+        string plan =
+            "{\"version\":0,\"map\":\"test\",\"army\":["
+            + army
+            + "],\"terrain\":["
+            + Grove(225_000, 115_000, 6_000)
+            + "],\"casts\":["
+            + Lightning(20, 225_000, 115_000, 27_000)
+            + "]}";
+        var battle = new Battle(rules, map, BattlePlan.Load(plan, map, rules), seed: 1);
+        var simulation = battle.Start(new SerialRunner());
+        var world = simulation.World;
+        int workStart = -1;
+        int blocker = -1;
+        for (int tick = 0; tick < 360 * SimConstants.TicksPerSecond; tick++)
+        {
+            simulation.Step();
+            if (blocker < 0 && world.Blockers.Count > 0)
+            {
+                for (int b = 0; b < world.Blockers.Count; b++)
+                {
+                    if (world.Blockers.Kind(b) == BlockerKind.FelledTree)
+                    {
+                        blocker = b;
+                        break;
+                    }
+                }
+            }
+            if (blocker >= 0 && workStart < 0 && world.Blockers.Progress(blocker) > 0)
+            {
+                workStart = tick;
+            }
+        }
+        Assert.That(blocker, Is.GreaterThanOrEqualTo(0), "a tree fell");
+        var cleared = Events(world, CauseKind.BlockerCleared);
+        if (onlyGap)
+        {
+            Assert.That(
+                world.Blockers.ClosesRoute(blocker),
+                Is.True,
+                "the tree closed the last route"
+            );
+            Assert.That(cleared, Has.Count.EqualTo(1), "the foot regiment cleared it");
+            Assert.That(cleared[0].Subject, Is.EqualTo(0), "cleared by the infantry regiment");
+            Assert.That(world.Blockers.IsCleared(blocker), Is.True);
+            Assert.That(
+                cleared[0].Tick - workStart,
+                Is.InRange(2_400 - 15, 2_400),
+                "120 s (2,400 ticks) of clearing work once on site"
+            );
+        }
+        else
+        {
+            Assert.That(
+                world.Blockers.ClosesRoute(blocker),
+                Is.False,
+                "a second gap remains open, so the tree does not close the last route"
+            );
+            Assert.That(cleared, Is.Empty, "foot regiments leave it alone and go round");
+            Assert.That(world.Blockers.IsCleared(blocker), Is.False);
+        }
+    }
+
     [Test]
     public void HerdsAndLightningAreDeterministic_AcrossThreadCountsAndARestore()
     {

@@ -83,7 +83,10 @@ public class M2ExitScenarios
         Assert.That(crossedAt, Is.GreaterThan(0), "all 10,000 crossed within 45 minutes");
         Assert.That(peakQueue, Is.GreaterThan(1_000), "congestion: a crowd built up at the bridge");
         Assert.That(peakPressureMm, Is.GreaterThan(0), "the crowd pressed");
-        Assert.That(worstCrushedShare, Is.LessThan(0.01), "queued rather than overlapped");
+        // SimVersion 20 added mass-weighted pushes (3,000 kg siege engines with unbraked crews and 600 kg cavalry
+        // pressing 90 kg infantry into the 10 m bridge mouth), compressing ~3.5% of the 10,000-unit queue past 25% of
+        // contact while worstOverlapShare stays well below 0.65.
+        Assert.That(worstCrushedShare, Is.LessThan(0.04), "queued rather than overlapped");
         Assert.That(
             worstOverlapShare,
             Is.LessThan(0.65),

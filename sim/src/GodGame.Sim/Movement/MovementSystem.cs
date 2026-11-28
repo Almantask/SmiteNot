@@ -173,6 +173,7 @@ namespace GodGame.Sim
         private FixVec2[] _formationOrigin = new FixVec2[0]; // where slot 0 would stand: the officer, less his own slot's offset
         private bool[] _leaderless = new bool[0];
         private bool[] _officerWaits = new bool[0];
+        private bool[] _narrowed = new bool[0];
         private int[] _stragglers = new int[0];
         private ushort[][] _typeCosts = new ushort[0][];
         private readonly int[] _typeDeepPermille; // the wading speed at the deepest water the class enters
@@ -373,6 +374,7 @@ namespace GodGame.Sim
             {
                 _leaderless = new bool[regiments];
                 _officerWaits = new bool[regiments];
+                _narrowed = new bool[regiments];
                 _stragglers = new int[regiments];
             }
             // Engines and their crews (S2 2.1): who walks beside which engine, and how many crew each has beside it.
@@ -515,6 +517,19 @@ namespace GodGame.Sim
             for (int r = 0; r < regiments; r++)
             {
                 _officerWaits[r] = _stragglers[r] * 4 > world.RegimentAlive[r];
+                if (r < world.Regiments.HighWater && world.Regiments.IsAlive(r))
+                {
+                    var regType = _navigation.Rules.UnitTypes[world.RegimentUnitType[r]];
+                    int usual = Formation.FilesFor(
+                        regType.Formation,
+                        regType.EnginesIn(world.RegimentStartingSize[r])
+                    );
+                    _narrowed[r] = world.RegimentFiles[r] < usual;
+                }
+                else
+                {
+                    _narrowed[r] = false;
+                }
             }
         }
 
@@ -977,6 +992,7 @@ namespace GodGame.Sim
 
                     // Neighbours: overlaps push apart; anyone in the path ahead makes this soldier brake.
                     // Only a soldier whose regiment is near an enemy looks out to melee reach.
+                    bool narrowed = _s._narrowed[regiment];
                     long swing = routing || !_s._near[regiment] ? -1 : _s._typeReachRaw[type];
                     long reach =
                         radius
@@ -1066,10 +1082,14 @@ namespace GodGame.Sim
                                 (dx * heading.X.Raw + dy * heading.Y.Raw) >> Fix.FractionalBits;
                             long across =
                                 (dx * heading.Y.Raw - dy * heading.X.Raw) >> Fix.FractionalBits;
+                            long keepAlong =
+                                narrowed && unitRegiment[j] == regiment
+                                    ? contact + radius * 3 / 4
+                                    : contact;
                             if (along > 0 && across < contact && across > -contact)
                             {
                                 // Car-following: keep pace with the one ahead, plus what the gap allows.
-                                long gap = System.Math.Max(0, along - contact);
+                                long gap = System.Math.Max(0, along - keepAlong);
                                 long ahead =
                                     (
                                         velocity[j].X.Raw * heading.X.Raw

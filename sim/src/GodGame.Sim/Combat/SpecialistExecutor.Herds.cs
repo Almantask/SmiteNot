@@ -513,7 +513,10 @@ namespace GodGame.Sim
                 }
                 int clearer = blockers.Clearer(b);
                 var cells = blockers.Cells(b);
-                var at = terrain.CellCentre(cells[0] % terrain.Columns, cells[0] / terrain.Columns);
+                if (cells.Length == 0)
+                {
+                    continue;
+                }
                 if (clearer >= 0 && !CanClear(world, clearer))
                 {
                     blockers.SetClearer(b, -1, 0);
@@ -528,7 +531,7 @@ namespace GodGame.Sim
                         {
                             continue;
                         }
-                        long d = Mm(_summary.Centroid[r] - at);
+                        NearestBlockerCell(terrain, cells, _summary.Centroid[r], out long d);
                         if (d < best)
                         {
                             best = d;
@@ -545,10 +548,19 @@ namespace GodGame.Sim
                 {
                     continue; // fighting first
                 }
+                int officer = world.RegimentAnchor[clearer];
+                var from = officer >= 0 ? world.Position[officer] : _summary.Centroid[clearer];
+                var at = NearestBlockerCell(terrain, cells, from, out long anchorDist);
+                NearestBlockerCell(
+                    terrain,
+                    cells,
+                    _summary.Centroid[clearer],
+                    out long centroidDist
+                );
                 army.Order[clearer] = RegimentOrder.Work;
                 army.Point[clearer] = Clamp(at);
                 army.Target[clearer] = -1;
-                if (Mm(_summary.Centroid[clearer] - at) > FootClearAtMm)
+                if (System.Math.Min(anchorDist, centroidDist) > FootClearAtMm)
                 {
                     continue;
                 }
@@ -569,6 +581,32 @@ namespace GodGame.Sim
                 );
                 army.Order[clearer] = RegimentOrder.March;
             }
+        }
+
+        /// <summary>The blocker cell centre nearest <paramref name="from"/> (ties: lower cell index).</summary>
+        private static FixVec2 NearestBlockerCell(
+            Terrain terrain,
+            int[] cells,
+            FixVec2 from,
+            out long distMm
+        )
+        {
+            FixVec2 best = terrain.CellCentre(
+                cells[0] % terrain.Columns,
+                cells[0] / terrain.Columns
+            );
+            distMm = Mm(best - from);
+            for (int i = 1; i < cells.Length; i++)
+            {
+                var p = terrain.CellCentre(cells[i] % terrain.Columns, cells[i] / terrain.Columns);
+                long d = Mm(p - from);
+                if (d < distMm)
+                {
+                    distMm = d;
+                    best = p;
+                }
+            }
+            return best;
         }
 
         /// <summary>A foot line regiment clears within this of a blocker (placeholder: S2 names no distance).</summary>

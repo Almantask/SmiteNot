@@ -30,6 +30,10 @@ namespace GodGame.Sim
         private const int DefenderGoalsSlotKey = 1;
         private int[] _codes = new int[0]; // scratch: freshly computed speed codes
         private bool _builtFromWorld; // false until the derived data has been built from the world's stored codes
+        private CostFields? _dryCosts;
+        private FlowField? _dryFootMarch;
+        private int _dryBuiltStamp = -1;
+        private int _structureVersion;
 
         public Navigation(MapData map, Ruleset rules, IParallelRunner runner)
         {
@@ -152,6 +156,7 @@ namespace GodGame.Sim
         public void RebuildFromWorld(World world, IParallelRunner runner)
         {
             _builtFromWorld = true;
+            _structureVersion = unchecked(_structureVersion + 1);
             // The ground: the played map plus whatever soldiers dug and filled before this moment.
             Terrain.ResetHeights(Map.HeightMm);
             // Decks: the map's, the battle-made ones rebuilt from the world, and which have failed; cleared boulders open.
@@ -319,6 +324,7 @@ namespace GodGame.Sim
         /// </summary>
         public void SegmentFailed(TickContext context, int segment)
         {
+            _structureVersion = unchecked(_structureVersion + 1);
             Terrain.SetBroken(segment, true);
             RefreshCells(context, Terrain.Segment(segment).Cells);
         }
@@ -353,6 +359,7 @@ namespace GodGame.Sim
             {
                 return -1;
             }
+            _structureVersion = unchecked(_structureVersion + 1);
             AddDeck(structures, s);
             RefreshCells(context, cells);
             return s;
@@ -405,6 +412,7 @@ namespace GodGame.Sim
             {
                 return -1;
             }
+            _structureVersion = unchecked(_structureVersion + 1);
             Stamp(blockers, b);
             RefreshCells(context, cells);
             if (kind != BlockerKind.Fire && Map.DeploymentZones.Count >= 2)
@@ -448,6 +456,7 @@ namespace GodGame.Sim
             {
                 return;
             }
+            _structureVersion = unchecked(_structureVersion + 1);
             blockers.Clear(b);
             var cells = blockers.Cells(b);
             foreach (int cell in cells)
@@ -525,6 +534,7 @@ namespace GodGame.Sim
         /// <summary>A cleared boulder (Engineers, S2 14.7): its cells open and drop to the ground under it.</summary>
         public void ClearBoulder(TickContext context, int boulder)
         {
+            _structureVersion = unchecked(_structureVersion + 1);
             var spec = Map.Boulders[boulder];
             foreach (int cell in spec.Cells)
             {
@@ -870,6 +880,50 @@ namespace GodGame.Sim
             int index = FlowFields.GetOrAdd(movementClass, goal);
             FlowFields.BuildPending(runner);
             return FlowFields[index];
+        }
+
+        /// <summary>
+        /// The attackers' foot march field over dry terrain (water and mud ignored; slopes, blockers and standing decks kept),
+        /// built lazily when a flooded river severs the live foot field so a Pontoon Train can still find the crossing ahead.
+        /// </summary>
+        public FlowField? DryFootMarchField(IParallelRunner runner)
+        {
+            if (!TryZone(Side.Defender, out var target))
+            {
+                return null;
+            }
+            int stamp = unchecked(Terrain.Version * 397 ^ _structureVersion);
+            if (_dryCosts == null)
+            {
+                _dryCosts = new CostFields(Terrain, Rules, runner);
+            }
+            else if (_dryBuiltStamp != stamp)
+            {
+                _dryCosts.RebuildAll(runner);
+            }
+            if (_dryFootMarch == null)
+            {
+                var goal = Terrain.CellsOf(FarQuarter(target));
+                bool any = false;
+                for (int y = goal.MinY; y <= goal.MaxY && !any; y++)
+                {
+                    for (int x = goal.MinX; x <= goal.MaxX && !any; x++)
+                    {
+                        any = _dryCosts.Cost(MovementClass.Foot, x, y) != CostFields.Impassable;
+                    }
+                }
+                if (!any)
+                {
+                    goal = Terrain.CellsOf(target);
+                }
+                _dryFootMarch = new FlowField(_dryCosts, MovementClass.Foot, goal);
+            }
+            if (_dryBuiltStamp != stamp || _dryFootMarch.BuiltFromRebuild != _dryCosts.RebuildCount)
+            {
+                _dryFootMarch.Rebuild();
+                _dryBuiltStamp = stamp;
+            }
+            return _dryFootMarch;
         }
 
         /// <summary>

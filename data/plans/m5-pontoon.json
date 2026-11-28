@@ -17,8 +17,8 @@
       "side": "attacker",
       "unitType": "infantry",
       "soldiers": 100,
-      "xMm": 20000,
-      "yMm": 100000,
+      "xMm": 10000,
+      "yMm": 40000,
       "facingCentiDegrees": 0
     },
     {
@@ -26,44 +26,8 @@
       "side": "attacker",
       "unitType": "infantry",
       "soldiers": 100,
-      "xMm": 20000,
-      "yMm": 120000,
-      "facingCentiDegrees": 0
-    },
-    {
-      "id": "a002",
-      "side": "attacker",
-      "unitType": "infantry",
-      "soldiers": 100,
-      "xMm": 20000,
-      "yMm": 140000,
-      "facingCentiDegrees": 0
-    },
-    {
-      "id": "a003",
-      "side": "attacker",
-      "unitType": "infantry",
-      "soldiers": 100,
-      "xMm": 20000,
-      "yMm": 160000,
-      "facingCentiDegrees": 0
-    },
-    {
-      "id": "a004",
-      "side": "attacker",
-      "unitType": "infantry",
-      "soldiers": 100,
-      "xMm": 20000,
-      "yMm": 180000,
-      "facingCentiDegrees": 0
-    },
-    {
-      "id": "a005",
-      "side": "attacker",
-      "unitType": "infantry",
-      "soldiers": 100,
-      "xMm": 20000,
-      "yMm": 200000,
+      "xMm": 10000,
+      "yMm": 260000,
       "facingCentiDegrees": 0
     },
     {
@@ -72,7 +36,7 @@
       "unitType": "infantry",
       "soldiers": 100,
       "xMm": 465000,
-      "yMm": 130000,
+      "yMm": 138000,
       "facingCentiDegrees": 18000
     },
     {
@@ -81,7 +45,7 @@
       "unitType": "infantry",
       "soldiers": 100,
       "xMm": 465000,
-      "yMm": 170000,
+      "yMm": 162000,
       "facingCentiDegrees": 18000
     }
   ],

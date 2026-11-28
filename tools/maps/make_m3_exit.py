@@ -23,7 +23,7 @@ CENTRE = COLUMNS // 2
 HALF_BED = 6
 BANK = 4
 BANK_MM = 1200
-FORD = (93, 106)       # rows: y = 140 to 160 m
+FORD = (89, 111)       # rows: y = 133.5 to 166.5 m (34.5 m long so 20-file columns clear the deep channel lips)
 FORD_HALF = 10         # cells: 30 m wide
 FORD_MM = 600
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -75,14 +75,17 @@ with open(os.path.join(mapdir, 'map.json'), 'w', encoding='utf-8', newline='\n')
 with open(os.path.join(mapdir, 'height.bin'), 'wb') as f:
     f.write(heights)
 
-army = []
-for i in range(6):
-    army.append({"id": "a%03d" % i, "side": "attacker", "unitType": "infantry", "soldiers": 100,
-                 "xMm": 20000, "yMm": 100000 + i * 20000, "facingCentiDegrees": 0})
-for i in range(2):
-    army.append({"id": "d%03d" % i, "side": "defender", "unitType": "infantry", "soldiers": 100,
-                 "xMm": width - 15000, "yMm": 130000 + i * 40000, "facingCentiDegrees": 18000})
-storm = {"id": "storm", "power": "rain", "tick": 1000, "xMm": CENTRE * CELL, "yMm": 450000, "radiusMm": 80000}
+army = [
+    {"id": "a000", "side": "attacker", "unitType": "infantry", "soldiers": 100, "xMm": 16500, "yMm": 130000, "facingCentiDegrees": 0},
+    {"id": "a001", "side": "attacker", "unitType": "infantry", "soldiers": 100, "xMm": 6500, "yMm": 130000, "facingCentiDegrees": 0},
+    {"id": "a002", "side": "attacker", "unitType": "infantry", "soldiers": 100, "xMm": 16500, "yMm": 150000, "facingCentiDegrees": 0},
+    {"id": "a003", "side": "attacker", "unitType": "infantry", "soldiers": 100, "xMm": 6500, "yMm": 150000, "facingCentiDegrees": 0},
+    {"id": "a004", "side": "attacker", "unitType": "infantry", "soldiers": 100, "xMm": 16500, "yMm": 170000, "facingCentiDegrees": 0},
+    {"id": "a005", "side": "attacker", "unitType": "infantry", "soldiers": 100, "xMm": 6500, "yMm": 170000, "facingCentiDegrees": 0},
+    {"id": "d000", "side": "defender", "unitType": "infantry", "soldiers": 100, "xMm": width - 25000, "yMm": 150000, "facingCentiDegrees": 18000},
+    {"id": "d001", "side": "defender", "unitType": "infantry", "soldiers": 100, "xMm": width - 13000, "yMm": 150000, "facingCentiDegrees": 18000},
+]
+storm = {"id": "storm", "power": "rain", "tick": 360, "xMm": CENTRE * CELL, "yMm": 450000, "radiusMm": 80000}
 moat = {"id": "moat", "piece": "channel", "points": [[165000, 330000], [300000, 330000]], "widthMm": 4500,
         "depthMm": 1500}
 

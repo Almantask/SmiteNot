@@ -916,11 +916,16 @@ namespace GodGame.Tests.EditMode
             var level = RepoLoader.LoadLevel(repo, "chapter-0/b1-river-crossing.json", map, rules);
 
             bool hasLightningInHand = false;
+            bool hasWindShiftInHand = false;
             for (int i = 0; i < level.Hand.Count; i++)
             {
                 if (level.Hand[i].PowerId == "lightning" && level.Hand[i].Charges == 1)
                 {
                     hasLightningInHand = true;
+                }
+                if (level.Hand[i].PowerId == "wind-shift" && level.Hand[i].Charges == 1)
+                {
+                    hasWindShiftInHand = true;
                 }
             }
             bool hasLightningPending = false;
@@ -942,12 +947,13 @@ namespace GodGame.Tests.EditMode
                 Is.True,
                 "Lightning should be in active hand for Gate B"
             );
-            Assert.That(hasLightningPending, Is.False, "Lightning should no longer be pending");
             Assert.That(
-                hasWindShiftPending,
+                hasWindShiftInHand,
                 Is.True,
-                "wind-shift stays pending for a later milestone"
+                "wind-shift v0 should be in active hand for Gate B"
             );
+            Assert.That(hasLightningPending, Is.False, "Lightning should no longer be pending");
+            Assert.That(hasWindShiftPending, Is.False, "wind-shift should no longer be pending");
         }
 
         [Test]

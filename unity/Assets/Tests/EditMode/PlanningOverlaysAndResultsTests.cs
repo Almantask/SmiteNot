@@ -385,8 +385,12 @@ namespace GodGame.Tests.EditMode
             Assert.That(map.StoneBridges.Count, Is.EqualTo(1));
             Assert.That(map.FrozenPonds.Count, Is.EqualTo(1));
             Assert.That(map.InitialFields.Count, Is.GreaterThan(0), "Settled water.bin present");
-            Assert.That(level.Hand.Count, Is.GreaterThanOrEqualTo(2));
-            Assert.That(level.PendingPowers.Count, Is.GreaterThanOrEqualTo(1));
+            Assert.That(
+                level.Hand.Count,
+                Is.EqualTo(4),
+                "Rain, Rot, Lightning, and Wind Shift in hand"
+            );
+            Assert.That(level.PendingPowers.Count, Is.EqualTo(0));
             Assert.That(level.Outcome.Variant, Is.EqualTo(LevelOutcomeVariant.Objective));
 
             var battle = new Battle(rules, map, plan, (ulong)level.Seed);
@@ -396,7 +400,7 @@ namespace GodGame.Tests.EditMode
                 new KeyframeStore(long.MaxValue),
                 endTick: 400
             );
-            worker.SetOutcomeSpec(level.Outcome);
+            worker.SetLevelContext(level, plan);
             worker.RunUntilIdle();
 
             var progress = worker.ReadProgress();
@@ -417,6 +421,31 @@ namespace GodGame.Tests.EditMode
                 Is.GreaterThan(outcome.DefenderStartingSoldiers)
             );
             Assert.That(worker.ReadLandingSpreads(), Is.Not.Null);
+            var stars = worker.ReadStars();
+            Assert.That(stars, Is.Not.Null);
+            Assert.That(stars.MaxStars, Is.EqualTo(3));
+
+            var uiRoot = new VisualElement();
+            var levelSelect = new LevelSelectScreen(uiRoot);
+            var campaignPaths = RepoLoader.ListCampaignLevels(repo, "chapter-0");
+            Assert.That(campaignPaths.Count, Is.GreaterThanOrEqualTo(4));
+            levelSelect.Populate(
+                new[] { new LevelMenuEntry("chapter-0/b1-river-crossing.json", level) },
+                new[]
+                {
+                    new LevelMenuEntry(
+                        null,
+                        null,
+                        "m3-river",
+                        "m3-river-two-thousand.json",
+                        "Ford",
+                        "Test"
+                    ),
+                },
+                "chapter-0/b1-river-crossing.json"
+            );
+            levelSelect.Show();
+            Assert.That(levelSelect.IsVisible, Is.True);
         }
     }
 }

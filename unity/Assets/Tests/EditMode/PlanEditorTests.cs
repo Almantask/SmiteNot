@@ -56,5 +56,53 @@ namespace GodGame.Tests.EditMode
                 "the lists go back to the valid plan"
             );
         }
+
+        [Test]
+        public void CampaignLevelEditor_RoundTripsDirectionalHeading_AndEnforcesHandAndAttackerLock()
+        {
+            string repo = RepoLoader.EditorRepoRoot;
+            var rules = RepoLoader.LoadRules(repo);
+            var header = RepoLoader.LoadLevel(repo, "chapter-0/01-flooded-ford.json", null, rules);
+            var map = RepoLoader.LoadMap(repo, header.MapId);
+            var level = RepoLoader.LoadLevel(repo, "chapter-0/01-flooded-ford.json", map, rules);
+            var startPlan = RepoLoader.LoadPlanForLevel(repo, level, map, rules);
+
+            var sandboxEditor = new PlanEditor(startPlan, map, rules);
+            sandboxEditor.Casts.Add(
+                new PlanEditor.Cast
+                {
+                    Id = sandboxEditor.NewId("wind-shift"),
+                    Power = "wind-shift",
+                    Tick = 40,
+                    XMm = 200_000,
+                    YMm = 200_000,
+                    RadiusMm = 50_000,
+                    HeadingCd = 18_000,
+                }
+            );
+            Assert.That(sandboxEditor.Commit(), Is.True);
+            Assert.That(sandboxEditor.Plan.Casts[0].HeadingCd, Is.EqualTo(18_000));
+
+            var levelEditor = new PlanEditor(startPlan, map, rules, level, startPlan);
+            var attacker = levelEditor.Army.Find(r => r.Side == "attacker");
+            int origX = attacker.XMm;
+            attacker.XMm += 3_000;
+            Assert.That(levelEditor.Commit(), Is.False, "Campaign editor locks enemy army");
+            Assert.That(levelEditor.Army.Find(r => r.Id == attacker.Id).XMm, Is.EqualTo(origX));
+
+            levelEditor.Casts.Add(
+                new PlanEditor.Cast
+                {
+                    Id = levelEditor.NewId("rot"),
+                    Power = "rot",
+                    Tick = 40,
+                    XMm = 200_000,
+                    YMm = 200_000,
+                    RadiusMm = 25_000,
+                }
+            );
+            Assert.That(levelEditor.Commit(), Is.False, "Rot is not in Level 1's hand");
+            Assert.That(levelEditor.Error, Does.Contain("rot"));
+        }
     }
 }

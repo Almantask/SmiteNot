@@ -117,6 +117,8 @@ namespace GodGame.Bridge
                 case CauseKind.SoldierTrampled:
                 case CauseKind.SoldierBurned:
                 case CauseKind.BlockerCleared:
+                case CauseKind.ChargeStarted:
+                case CauseKind.RiderThrown:
                     return true;
                 default:
                     return false;
@@ -189,6 +191,12 @@ namespace GodGame.Bridge
                     return "Burned in fire";
                 case CauseKind.BlockerCleared:
                     return "Wreckage / obstacle cleared";
+                case CauseKind.ChargeStarted:
+                    return "Cavalry charge started";
+                case CauseKind.RiderThrown:
+                    return "Rider thrown in mud / water";
+                case CauseKind.WindShifted:
+                    return "Wind shift gale";
                 default:
                     return Enum.IsDefined(typeof(CauseKind), kind)
                         ? HumanizePascal(kind.ToString())

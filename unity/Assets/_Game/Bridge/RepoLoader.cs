@@ -92,6 +92,24 @@ namespace GodGame.Bridge
             return LevelData.Load(File.ReadAllText(path), map, rules, normalized);
         }
 
+        /// <summary>Lists all level JSON relative paths under <c>data/levels/&lt;chapter&gt;</c> in ordinal order.</summary>
+        public static IReadOnlyList<string> ListCampaignLevels(
+            string repoRoot,
+            string chapter = "chapter-0"
+        )
+        {
+            string dir = Path.Combine(repoRoot, "data", "levels", chapter);
+            if (!Directory.Exists(dir))
+            {
+                return Array.Empty<string>();
+            }
+            return Directory
+                .GetFiles(dir, "*.json")
+                .OrderBy(f => Path.GetFileName(f), StringComparer.Ordinal)
+                .Select(f => chapter + "/" + Path.GetFileName(f))
+                .ToArray();
+        }
+
         /// <summary>Loads the starting plan referenced by a <see cref="LevelData"/>.</summary>
         public static BattlePlan LoadPlanForLevel(
             string repoRoot,

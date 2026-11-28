@@ -129,6 +129,9 @@ namespace GodGame.Bridge
         private HerdSnapshot _herdsSpare = new HerdSnapshot();
         private BattleOutcomeResult _outcome;
         private LevelOutcomeSpec _outcomeSpec;
+        private LevelData _level;
+        private BattlePlan _startingPlan;
+        private LevelStarSummary _stars;
         private BattlePlan _plan;
         private readonly object _gate = new object();
         private readonly AutoResetEvent _wake = new AutoResetEvent(false);
@@ -261,6 +264,26 @@ namespace GodGame.Bridge
             lock (_gate)
             {
                 _outcomeSpec = spec;
+            }
+        }
+
+        /// <summary>Sets the campaign level and starting plan used for live 3-star side-quest evaluation.</summary>
+        public void SetLevelContext(LevelData level, BattlePlan startingPlan)
+        {
+            lock (_gate)
+            {
+                _level = level;
+                _startingPlan = startingPlan;
+                _outcomeSpec = level != null ? level.Outcome : _outcomeSpec;
+            }
+        }
+
+        /// <summary>Latest evaluated 3-star campaign summary, or null in sandbox mode.</summary>
+        public LevelStarSummary ReadStars()
+        {
+            lock (_gate)
+            {
+                return _stars;
             }
         }
 
@@ -443,9 +466,13 @@ namespace GodGame.Bridge
                 spreads = list.Count == 0 ? Array.Empty<LandingSpread>() : list.ToArray();
             }
             LevelOutcomeSpec spec;
+            LevelData level;
+            BattlePlan startingPlan;
             lock (_gate)
             {
                 spec = _outcomeSpec;
+                level = _level;
+                startingPlan = _startingPlan;
             }
             var nextBlockers = _blockersSpare ?? new BlockerSnapshot(32);
             nextBlockers.FillFrom(world, _timeline.Tick);
@@ -454,6 +481,10 @@ namespace GodGame.Bridge
             var nextHerds = _herdsSpare ?? new HerdSnapshot();
             nextHerds.FillFrom(world, _timeline.Tick);
             var outcome = BattleOutcomeEvaluator.Evaluate(_timeline.Track, spec);
+            LevelStarSummary stars =
+                level != null && startingPlan != null
+                    ? SideQuestEvaluator.Evaluate(level, startingPlan, plan, outcome, causes)
+                    : null;
             lock (_gate)
             {
                 _progress = progress;
@@ -467,6 +498,7 @@ namespace GodGame.Bridge
                 _herdsSpare = _herds;
                 _herds = nextHerds;
                 _outcome = outcome;
+                _stars = stars;
                 _plan = plan;
             }
             Volatile.Write(ref _track, _timeline.Track);

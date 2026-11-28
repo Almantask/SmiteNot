@@ -50,16 +50,27 @@ namespace GodGame.Bridge
             public int XMm;
             public int YMm;
             public int RadiusMm;
+            public int HeadingCd;
         }
 
         private readonly MapData _map;
         private readonly Ruleset _rules;
+        private readonly LevelData _level;
+        private readonly BattlePlan _startingPlan;
         private int _nextId;
 
-        public PlanEditor(BattlePlan plan, MapData map, Ruleset rules)
+        public PlanEditor(
+            BattlePlan plan,
+            MapData map,
+            Ruleset rules,
+            LevelData level = null,
+            BattlePlan startingPlan = null
+        )
         {
             _map = map ?? throw new ArgumentNullException(nameof(map));
             _rules = rules ?? throw new ArgumentNullException(nameof(rules));
+            _level = level;
+            _startingPlan = startingPlan;
             Plan = plan ?? throw new ArgumentNullException(nameof(plan));
             foreach (var r in plan.Army)
             {
@@ -108,9 +119,44 @@ namespace GodGame.Bridge
                         XMm = c.XMm,
                         YMm = c.YMm,
                         RadiusMm = c.RadiusMm,
+                        HeadingCd = c.HeadingCd,
                     }
                 );
             }
+        }
+
+        /// <summary>Whether <paramref name="pieceId"/> came from the level's starting plan and cannot be deleted.</summary>
+        public bool IsDesignerPiece(string pieceId)
+        {
+            if (_startingPlan == null || string.IsNullOrEmpty(pieceId))
+            {
+                return false;
+            }
+            for (int i = 0; i < _startingPlan.Terrain.Count; i++)
+            {
+                if (string.Equals(_startingPlan.Terrain[i].Id, pieceId, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Whether <paramref name="castId"/> came from the level's starting plan and cannot be deleted.</summary>
+        public bool IsDesignerCast(string castId)
+        {
+            if (_startingPlan == null || string.IsNullOrEmpty(castId))
+            {
+                return false;
+            }
+            for (int i = 0; i < _startingPlan.Casts.Count; i++)
+            {
+                if (string.Equals(_startingPlan.Casts[i].Id, castId, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         public List<Regiment> Army { get; } = new List<Regiment>();
@@ -150,22 +196,41 @@ namespace GodGame.Bridge
         {
             try
             {
-                Plan = BattlePlan.Load(ToJson(), _map, _rules);
+                var candidate = BattlePlan.Load(ToJson(), _map, _rules);
+                if (
+                    _level != null
+                    && _startingPlan != null
+                    && !_level.ValidatePlayerPlan(_startingPlan, candidate, out string levelError)
+                )
+                {
+                    Error = levelError;
+                    RestoreLastValid();
+                    return false;
+                }
+                Plan = candidate;
                 Error = null;
                 return true;
             }
             catch (DataFormatException e)
             {
                 Error = e.Message;
-                var restored = new PlanEditor(Plan, _map, _rules) { _nextId = _nextId };
-                Army.Clear();
-                Army.AddRange(restored.Army);
-                Terrain.Clear();
-                Terrain.AddRange(restored.Terrain);
-                Casts.Clear();
-                Casts.AddRange(restored.Casts);
+                RestoreLastValid();
                 return false;
             }
+        }
+
+        private void RestoreLastValid()
+        {
+            var restored = new PlanEditor(Plan, _map, _rules, _level, _startingPlan)
+            {
+                _nextId = _nextId,
+            };
+            Army.Clear();
+            Army.AddRange(restored.Army);
+            Terrain.Clear();
+            Terrain.AddRange(restored.Terrain);
+            Casts.Clear();
+            Casts.AddRange(restored.Casts);
         }
 
         public string ToJson()
@@ -307,11 +372,12 @@ namespace GodGame.Bridge
             for (int i = 0; i < Casts.Count; i++)
             {
                 var c = Casts[i];
+                int heading = ((c.HeadingCd % 36_000) + 36_000) % 36_000;
                 json.Append(i == 0 ? "" : ",")
                     .Append(
                         string.Format(
                             CultureInfo.InvariantCulture,
-                            "{{\"id\":\"{0}\",\"power\":\"{1}\",\"tick\":{2},\"xMm\":{3},\"yMm\":{4},\"radiusMm\":{5}}}",
+                            "{{\"id\":\"{0}\",\"power\":\"{1}\",\"tick\":{2},\"xMm\":{3},\"yMm\":{4},\"radiusMm\":{5}",
                             c.Id,
                             c.Power,
                             c.Tick,
@@ -320,6 +386,12 @@ namespace GodGame.Bridge
                             c.RadiusMm
                         )
                     );
+                if (heading != 0)
+                {
+                    json.Append(",\"headingCd\":")
+                        .Append(heading.ToString(CultureInfo.InvariantCulture));
+                }
+                json.Append('}');
             }
             return json.Append("]}").ToString();
         }
@@ -456,6 +528,25 @@ namespace GodGame.Bridge
                         + e.Detail
                         + " at "
                         + at;
+                case CauseKind.ChargeStarted:
+                    return Regiment(e.Subject, plan)
+                        + " charged "
+                        + Regiment(e.Detail, plan)
+                        + " at "
+                        + at;
+                case CauseKind.RiderThrown:
+                    return "a charging rider of "
+                        + Regiment(e.Subject, plan)
+                        + " was thrown in mud/water at "
+                        + at;
+                case CauseKind.WindShifted:
+                {
+                    string windCast =
+                        plan != null && e.Subject >= 0 && e.Subject < plan.Casts.Count
+                            ? "wind-shift \"" + plan.Casts[e.Subject].Id + "\""
+                            : "wind-shift";
+                    return windCast + " gale began (" + (e.Detail / 100) + "°) at " + at;
+                }
                 default:
                     return CauseBreakdown.DisplayName(e.Kind)
                         + " (subject "

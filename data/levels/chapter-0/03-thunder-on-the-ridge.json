@@ -1,0 +1,69 @@
+{
+  "$comment": "Chapter 0 Level 3: teaches Lightning + dry grove fire spooking grazing herds into stampedes across a road, paired with Wind Shift archery support.",
+  "version": 0,
+  "id": "03-thunder-on-the-ridge",
+  "chapter": "chapter-0",
+  "title": "3. Thunder & Hooves",
+  "briefing": "Three hundred soldiers march down the king's road toward your outnumbered rearguard. Two cattle herds graze on the northern slope below dry pine groves—time Lightning strikes behind the herds to bowl the column over, then back your archers with Wind Shift.",
+  "hint": "Scrub the timeline to see when the enemy column passes x = 215 m and x = 300 m, then queue Lightning on the groves at y = 222 m a few seconds earlier.",
+  "map": "m5-stampede",
+  "plan": "chapter-0-03-thunder-on-the-ridge.json",
+  "seed": 1,
+  "allowedPieces": [
+    "boulder",
+    "hedgerow",
+    "grove"
+  ],
+  "pieceLimits": [
+    { "piece": "boulder", "max": 4 },
+    { "piece": "hedgerow", "max": 2 },
+    { "piece": "grove", "max": 1 }
+  ],
+  "hand": [
+    {
+      "power": "lightning",
+      "charges": 2,
+      "note": "Strike a dry grove >100 m from the road to ignite brush and stampede cattle downhill."
+    },
+    {
+      "power": "wind-shift",
+      "charges": 1,
+      "note": "Aim a downwind gale from the north-east so your archers outrange enemy bowmen."
+    }
+  ],
+  "outcome": {
+    "variant": "objective",
+    "sunsetTick": 4500,
+    "armyRoutPermille": 700,
+    "objectiveMinSoldiers": 85,
+    "objectiveHoldTicks": 240,
+    "objectivePolygonMm": [
+      [345000, 42000],
+      [390000, 42000],
+      [390000, 102000],
+      [345000, 102000]
+    ]
+  },
+  "sideQuests": [
+    {
+      "id": "double_stampede",
+      "description": "Trigger at least 1 cattle stampede.",
+      "rule": {
+        "kind": "min-stampedes",
+        "target": 1
+      }
+    },
+    {
+      "id": "preserve_rearguard",
+      "description": "Win while losing 50% or fewer of your defenders.",
+      "rule": {
+        "kind": "max-defender-lost-permille",
+        "target": 500
+      }
+    }
+  ],
+  "teachingFlags": [
+    "lightning-herd-stampede",
+    "wind-shift-archery"
+  ]
+}

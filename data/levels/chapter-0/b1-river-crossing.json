@@ -1,9 +1,11 @@
 {
-  "$comment": "Design Gate B grey-box campaign level (tools/maps/make_design_gate_b.py). Attackers try to capture the eastern bluff objective; player must stop them until sunset (3:45) or rout 700 permille of the attacking force. Lightning is active in hand; Wind Shift remains in pendingPowers until wind power rules land.",
+  "$comment": "Design Gate B grey-box campaign level (tools/maps/make_design_gate_b.py). Attackers try to capture the eastern bluff objective; player must stop them until sunset (3:45) or rout 700 permille of the attacking force. All four Wave 1 powers (Rain, Rot, Lightning, Wind Shift) are active in hand.",
   "version": 0,
   "id": "b1-river-crossing",
   "chapter": "chapter-0",
-  "title": "Crossing at Oakhaven Reach (Gate B)",
+  "title": "4. Crossing at Oakhaven Reach",
+  "briefing": "An invading host of cavalry, three infantry columns, bowmen, and siege engines converges on Oakhaven Bluff across three river crossings: a northern stone bridge, a frozen lagoon, a central wooden bridge, and a southern ford. Combine terrain shaping and all four powers to hold the bluff until sunset.",
+  "hint": "Rot the central wooden bridge early, flood the river from the north with Rain to sweep the southern ford, shift the wind west behind the bluff archers, and funnel the northern cavalry into braced spears and Spademen ditches.",
   "map": "b1-river-crossing",
   "plan": "b1-river-crossing.json",
   "seed": 1,
@@ -17,11 +19,21 @@
     "wooden-bridge",
     "footbridge"
   ],
+  "pieceLimits": [
+    { "piece": "channel", "max": 2 },
+    { "piece": "ridge", "max": 2 },
+    { "piece": "hollow", "max": 2 },
+    { "piece": "boulder", "max": 4 },
+    { "piece": "hedgerow", "max": 3 },
+    { "piece": "drystone-wall", "max": 2 },
+    { "piece": "wooden-bridge", "max": 1 },
+    { "piece": "footbridge", "max": 1 }
+  ],
   "hand": [
     {
       "power": "rain",
       "charges": 2,
-      "note": "Swell the north river to flood the southern ford and slow cavalry."
+      "note": "Swell the north river to flood the southern ford and muddy the cavalry approach."
     },
     {
       "power": "rot",
@@ -31,53 +43,49 @@
     {
       "power": "lightning",
       "charges": 1,
-      "note": "Strike the bluff-side approach or ignite the dry hedgerow (30 m fixed radius)."
-    }
-  ],
-  "pendingPowers": [
+      "note": "Strike 30 m ahead of the flank or ignite dry hedgerows (>100 m from both armies)."
+    },
     {
       "power": "wind-shift",
       "charges": 1,
-      "note": "Pending wind power rules: shift crosswind plume over the ford/bluff."
+      "note": "Blow a westward tailwind from east of Oakhaven Bluff to counter the prevailing headwind."
     }
   ],
+  "pendingPowers": [],
   "outcome": {
     "variant": "objective",
-    "sunsetTick": 4500,
+    "sunsetTick": 6000,
     "armyRoutPermille": 700,
     "objectiveMinSoldiers": 60,
     "objectiveHoldTicks": 240,
     "objectivePolygonMm": [
-      [
-        500000,
-        200000
-      ],
-      [
-        600000,
-        200000
-      ],
-      [
-        600000,
-        340000
-      ],
-      [
-        500000,
-        340000
-      ]
+      [500000, 200000],
+      [600000, 200000],
+      [600000, 340000],
+      [500000, 340000]
     ]
   },
   "sideQuests": [
     {
       "id": "collapse_wood_bridge",
-      "description": "Rot or overload the central wooden bridge before the infantry clears it."
+      "description": "Rot and collapse at least 1 segment of the central wooden bridge.",
+      "rule": {
+        "kind": "min-segments-failed",
+        "target": 1
+      }
     },
     {
       "id": "hold_the_bluff",
-      "description": "Keep enemy soldiers off the eastern bluff for the entire defense."
+      "description": "Keep 60+ invaders from holding Oakhaven Bluff for even a single check.",
+      "rule": {
+        "kind": "max-objective-hold-ticks",
+        "target": 0
+      }
     }
   ],
   "teachingFlags": [
     "grey-box-gate-b",
-    "lightning-enabled"
+    "lightning-enabled",
+    "wind-shift-enabled"
   ]
 }

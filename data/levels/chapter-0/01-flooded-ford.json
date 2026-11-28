@@ -1,0 +1,64 @@
+{
+  "$comment": "Chapter 0 Level 1: teaches the 100 m range rule and bank-shot upstream Rain + channel/boulder shaping.",
+  "version": 0,
+  "id": "01-flooded-ford",
+  "chapter": "chapter-0",
+  "title": "1. The Rising Ford",
+  "briefing": "Three hundred and sixty raiders march for the East Ford Watchpost. You cannot smite them or cast Rain within 100 m of either army—swell the river far upstream so the flash flood arrives as they wade in.",
+  "hint": "Cast Rain on the northern river (around y = 430 m) early in the timeline so the surge reaches the ford before the main column crosses.",
+  "map": "m3-exit",
+  "plan": "chapter-0-01-flooded-ford.json",
+  "seed": 1,
+  "allowedPieces": [
+    "channel",
+    "boulder",
+    "hedgerow"
+  ],
+  "pieceLimits": [
+    { "piece": "channel", "max": 2 },
+    { "piece": "boulder", "max": 3 },
+    { "piece": "hedgerow", "max": 2 }
+  ],
+  "hand": [
+    {
+      "power": "rain",
+      "charges": 2,
+      "note": "Cast upstream on the northern river; floodwater races south to sweep the shallow ford."
+    }
+  ],
+  "outcome": {
+    "variant": "objective",
+    "sunsetTick": 4200,
+    "armyRoutPermille": 700,
+    "objectiveMinSoldiers": 80,
+    "objectiveHoldTicks": 200,
+    "objectivePolygonMm": [
+      [260000, 115000],
+      [350000, 115000],
+      [350000, 185000],
+      [260000, 185000]
+    ]
+  },
+  "sideQuests": [
+    {
+      "id": "flood_sweeps_fifteen",
+      "description": "Drown at least 15 raiders in the swollen river.",
+      "rule": {
+        "kind": "min-drowned-or-swept",
+        "target": 15
+      }
+    },
+    {
+      "id": "spare_one_storm",
+      "description": "Win while keeping at least 1 Rain charge unused.",
+      "rule": {
+        "kind": "min-casts-unused",
+        "target": 1
+      }
+    }
+  ],
+  "teachingFlags": [
+    "range-rule-100m",
+    "upstream-flood"
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "$comment": "Starting plan for Chapter 0 Level 1 (01-flooded-ford): 360 attackers march east for the Ford Watchpost across the shallow valley ford; 110 defenders hold the east watchpost.",
+  "version": 0,
+  "map": "m3-exit",
+  "army": [
+    {
+      "id": "atk_van",
+      "side": "attacker",
+      "unitType": "infantry",
+      "soldiers": 120,
+      "xMm": 20000,
+      "yMm": 150000,
+      "facingCentiDegrees": 0
+    },
+    {
+      "id": "atk_north",
+      "side": "attacker",
+      "unitType": "infantry",
+      "soldiers": 120,
+      "xMm": 8000,
+      "yMm": 166000,
+      "facingCentiDegrees": 0
+    },
+    {
+      "id": "atk_south",
+      "side": "attacker",
+      "unitType": "infantry",
+      "soldiers": 120,
+      "xMm": 8000,
+      "yMm": 134000,
+      "facingCentiDegrees": 0
+    },
+    {
+      "id": "def_line",
+      "side": "defender",
+      "unitType": "infantry",
+      "soldiers": 60,
+      "xMm": 456000,
+      "yMm": 150000,
+      "facingCentiDegrees": 18000
+    },
+    {
+      "id": "def_bows",
+      "side": "defender",
+      "unitType": "ranged",
+      "soldiers": 50,
+      "xMm": 468000,
+      "yMm": 150000,
+      "facingCentiDegrees": 18000
+    }
+  ],
+  "terrain": [],
+  "casts": []
+}

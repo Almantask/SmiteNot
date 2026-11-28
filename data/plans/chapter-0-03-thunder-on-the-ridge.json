@@ -1,0 +1,70 @@
+{
+  "$comment": "Starting plan for Chapter 0 Level 3 (03-thunder-on-the-ridge): an attacking column marches east along the road past grazing cattle and dry groves toward an outnumbered rearguard.",
+  "version": 0,
+  "map": "m5-stampede",
+  "army": [
+    {
+      "id": "atk_van",
+      "side": "attacker",
+      "unitType": "infantry",
+      "soldiers": 95,
+      "xMm": 62000,
+      "yMm": 72000,
+      "facingCentiDegrees": 0
+    },
+    {
+      "id": "atk_mid",
+      "side": "attacker",
+      "unitType": "infantry",
+      "soldiers": 95,
+      "xMm": 36000,
+      "yMm": 72000,
+      "facingCentiDegrees": 0
+    },
+    {
+      "id": "atk_bows",
+      "side": "attacker",
+      "unitType": "ranged",
+      "soldiers": 60,
+      "xMm": 14000,
+      "yMm": 72000,
+      "facingCentiDegrees": 0
+    },
+    {
+      "id": "def_line",
+      "side": "defender",
+      "unitType": "infantry",
+      "soldiers": 65,
+      "xMm": 450000,
+      "yMm": 72000,
+      "facingCentiDegrees": 18000
+    },
+    {
+      "id": "def_bows",
+      "side": "defender",
+      "unitType": "ranged",
+      "soldiers": 60,
+      "xMm": 468000,
+      "yMm": 72000,
+      "facingCentiDegrees": 18000
+    }
+  ],
+  "terrain": [
+    {
+      "id": "meadow_herd",
+      "piece": "herd",
+      "xMm": 235000,
+      "yMm": 170000,
+      "radiusMm": 25000,
+      "animals": 90
+    },
+    {
+      "id": "ridge_grove",
+      "piece": "grove",
+      "xMm": 235000,
+      "yMm": 220000,
+      "radiusMm": 12000
+    }
+  ],
+  "casts": []
+}

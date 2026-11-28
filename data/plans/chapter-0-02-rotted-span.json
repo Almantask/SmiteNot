@@ -1,0 +1,64 @@
+{
+  "$comment": "Starting plan for Chapter 0 Level 2 (02-rotted-span): heavy attacker column with siege engines crosses a timber bridge over the 3 m southern pool on m3-river.",
+  "version": 0,
+  "map": "m3-river",
+  "army": [
+    {
+      "id": "atk_van",
+      "side": "attacker",
+      "unitType": "infantry",
+      "soldiers": 160,
+      "xMm": 24000,
+      "yMm": 45000,
+      "facingCentiDegrees": 0
+    },
+    {
+      "id": "atk_main",
+      "side": "attacker",
+      "unitType": "infantry",
+      "soldiers": 160,
+      "xMm": 10000,
+      "yMm": 45000,
+      "facingCentiDegrees": 0
+    },
+    {
+      "id": "atk_siege",
+      "side": "attacker",
+      "unitType": "siege",
+      "soldiers": 4,
+      "xMm": 22000,
+      "yMm": 78000,
+      "facingCentiDegrees": 0
+    },
+    {
+      "id": "def_guard",
+      "side": "defender",
+      "unitType": "infantry",
+      "soldiers": 50,
+      "xMm": 342000,
+      "yMm": 45000,
+      "facingCentiDegrees": 18000
+    },
+    {
+      "id": "def_bows",
+      "side": "defender",
+      "unitType": "ranged",
+      "soldiers": 50,
+      "xMm": 352000,
+      "yMm": 45000,
+      "facingCentiDegrees": 18000
+    }
+  ],
+  "terrain": [
+    {
+      "id": "south_timber_bridge",
+      "piece": "wooden-bridge",
+      "points": [
+        [160000, 45000],
+        [200000, 45000]
+      ],
+      "widthMm": 6000
+    }
+  ],
+  "casts": []
+}

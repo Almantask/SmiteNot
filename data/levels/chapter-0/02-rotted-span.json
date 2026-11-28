@@ -1,0 +1,69 @@
+{
+  "$comment": "Chapter 0 Level 2: teaches Rot on wooden spans, strain stages (creak/crack/sag), and funnelling/flooding alternate crossings.",
+  "version": 0,
+  "id": "02-rotted-span",
+  "chapter": "chapter-0",
+  "title": "2. Rotten Planks",
+  "briefing": "A heavy column and four 3-tonne siege engines march straight for the timber bridge over the deep southern pool. Weaken the planks with Rot before the army arrives, and deny the northern ford.",
+  "hint": "Queue Rot on the southern wooden bridge at 0:00 while both armies are over 100 m away, and cast Rain on the northern river or slow the ford with hedgerows.",
+  "map": "m3-river",
+  "plan": "chapter-0-02-rotted-span.json",
+  "seed": 1,
+  "allowedPieces": [
+    "hedgerow",
+    "boulder",
+    "channel"
+  ],
+  "pieceLimits": [
+    { "piece": "hedgerow", "max": 2 },
+    { "piece": "boulder", "max": 3 },
+    { "piece": "channel", "max": 1 }
+  ],
+  "hand": [
+    {
+      "power": "rot",
+      "charges": 2,
+      "note": "Halves a wooden bridge's load capacity over 30 s (stackable down to 30%)."
+    },
+    {
+      "power": "rain",
+      "charges": 1,
+      "note": "Swell the northern river so survivors cannot wade the mid-valley ford."
+    }
+  ],
+  "outcome": {
+    "variant": "objective",
+    "sunsetTick": 4200,
+    "armyRoutPermille": 700,
+    "objectiveMinSoldiers": 80,
+    "objectiveHoldTicks": 200,
+    "objectivePolygonMm": [
+      [215000, 15000],
+      [305000, 15000],
+      [305000, 80000],
+      [215000, 80000]
+    ]
+  },
+  "sideQuests": [
+    {
+      "id": "drop_the_span",
+      "description": "Collapse at least 1 bridge segment under the enemy's weight.",
+      "rule": {
+        "kind": "min-segments-failed",
+        "target": 1
+      }
+    },
+    {
+      "id": "keep_watch_standing",
+      "description": "Win while losing 30% or fewer of your defenders.",
+      "rule": {
+        "kind": "max-defender-lost-permille",
+        "target": 300
+      }
+    }
+  ],
+  "teachingFlags": [
+    "rot-bridge-load",
+    "strain-stages"
+  ]
+}

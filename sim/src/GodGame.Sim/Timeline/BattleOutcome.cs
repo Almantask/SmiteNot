@@ -129,7 +129,7 @@ namespace GodGame.Sim
                     attackerStart += starts[r];
                     attackerRegTotal++;
                 }
-                else
+                else if (sides[r] == Side.Defender)
                 {
                     defenderStart += starts[r];
                     defenderRegTotal++;
@@ -351,7 +351,7 @@ namespace GodGame.Sim
                         attackerNonRoutingAlive += reg.AliveCount;
                     }
                 }
-                else
+                else if (sides[r] == Side.Defender)
                 {
                     defenderAlive += reg.AliveCount;
                     if (!reg.Wiped)

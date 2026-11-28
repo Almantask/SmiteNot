@@ -71,6 +71,28 @@
         "ignitionMaxWetness": 24576,
         "burnTicks": 600
       }
+    },
+    {
+      "$comment": "Wind shift v0 (spec S2 12.4, 6.3, D9; brief 2026-10-08): placed as a circle and a wind heading (the cast's headingCd, 0 = east, counter-clockwise). Checked against the 100 m range rule at its queued tick; after a 5 s wind-up, adds strengthMmPerS along the heading inside the circle and carries downwind up to plumeReachMm past the circle's downwind edge inside a cone widening by plumeHalfAngleCd, fading linearly to 0 at plumeReachMm so a cast 100 m upwind reaches archers and bends volleys across the gap. Overlapping Wind shifts add onto the map's prevailing wind; volley range averages the along-shot wind at the shooter, midpoint and target.",
+      "id": "wind-shift",
+      "area": {
+        "shape": "circle",
+        "minRadiusMm": 30000,
+        "maxRadiusMm": 80000,
+        "defaultRadiusMm": 50000
+      },
+      "rangeRule": {
+        "minDistanceMm": 100000,
+        "minSoldiersPerCoarseCell": 2
+      },
+      "windUpTicks": 100,
+      "durationTicks": 1200,
+      "writes": [],
+      "windShift": {
+        "strengthMmPerS": 12000,
+        "plumeReachMm": 280000,
+        "plumeHalfAngleCd": 1500
+      }
     }
   ]
 }

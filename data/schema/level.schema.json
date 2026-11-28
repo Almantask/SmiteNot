@@ -19,12 +19,26 @@
     "id": { "type": "string", "pattern": "^[a-z0-9_-]{1,64}$" },
     "chapter": { "type": "string", "pattern": "^[a-z0-9_-]{1,64}$" },
     "title": { "type": "string" },
+    "briefing": { "type": "string" },
+    "hint": { "type": "string" },
     "map": { "type": "string", "pattern": "^[a-z0-9_-]{1,64}$" },
     "plan": { "type": "string", "minLength": 1 },
     "seed": { "type": "integer", "minimum": 0 },
     "allowedPieces": {
       "type": "array",
       "items": { "type": "string", "pattern": "^[a-z0-9_-]{1,64}$" }
+    },
+    "pieceLimits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["piece", "max"],
+        "additionalProperties": false,
+        "properties": {
+          "piece": { "type": "string", "pattern": "^[a-z0-9_-]{1,64}$" },
+          "max": { "type": "integer", "minimum": 0, "maximum": 99 }
+        }
+      }
     },
     "hand": {
       "type": "array",
@@ -86,7 +100,27 @@
         "additionalProperties": false,
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z0-9_-]{1,64}$" },
-          "description": { "type": "string" }
+          "description": { "type": "string" },
+          "rule": {
+            "type": "object",
+            "required": ["kind", "target"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "max-defender-lost-permille",
+                  "min-casts-unused",
+                  "min-drowned-or-swept",
+                  "min-segments-failed",
+                  "min-stampedes",
+                  "max-objective-hold-ticks",
+                  "decided-before-tick",
+                  "min-riders-thrown"
+                ]
+              },
+              "target": { "type": "integer", "minimum": 0 }
+            }
+          }
         }
       }
     },

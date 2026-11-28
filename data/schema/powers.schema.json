@@ -120,7 +120,7 @@
           },
           "durationTicks": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "maximum": 72000
           },
           "writes": {
@@ -147,6 +147,41 @@
                   "description": "Added to each cell of the area per second, in the field's unit"
                 }
               }
+            }
+          },
+          "rot": {
+            "type": "object",
+            "required": ["floorPermille", "stackPermille", "stackFloorPermille"],
+            "additionalProperties": false,
+            "properties": {
+              "$comment": { "type": "string" },
+              "floorPermille": { "type": "integer", "minimum": 0, "maximum": 1000 },
+              "stackPermille": { "type": "integer", "minimum": 0, "maximum": 1000 },
+              "stackFloorPermille": { "type": "integer", "minimum": 0, "maximum": 1000 }
+            }
+          },
+          "lightning": {
+            "type": "object",
+            "required": ["treeSearchMm", "fallTicks", "ignitionRadiusMm", "ignitionMaxWetness", "burnTicks"],
+            "additionalProperties": false,
+            "properties": {
+              "$comment": { "type": "string" },
+              "treeSearchMm": { "type": "integer", "minimum": 0 },
+              "fallTicks": { "type": "integer", "minimum": 1, "maximum": 1200 },
+              "ignitionRadiusMm": { "type": "integer", "minimum": 0 },
+              "ignitionMaxWetness": { "type": "integer", "minimum": 0, "maximum": 65535 },
+              "burnTicks": { "type": "integer", "minimum": 1, "maximum": 72000 }
+            }
+          },
+          "windShift": {
+            "type": "object",
+            "required": ["strengthMmPerS", "plumeReachMm", "plumeHalfAngleCd"],
+            "additionalProperties": false,
+            "properties": {
+              "$comment": { "type": "string" },
+              "strengthMmPerS": { "type": "integer", "minimum": 1, "maximum": 100000 },
+              "plumeReachMm": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+              "plumeHalfAngleCd": { "type": "integer", "minimum": 0, "maximum": 8900 }
             }
           }
         }

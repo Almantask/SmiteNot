@@ -1824,7 +1824,8 @@ namespace GodGame.Sim.Rules
                     "durationTicks",
                     "writes",
                     "rot",
-                    "lightning"
+                    "lightning",
+                    "windShift"
                 );
                 string id = DataIds.Require(item["id"]);
                 if (!ids.Add(id))
@@ -1927,14 +1928,33 @@ namespace GodGame.Sim.Rules
                         BurnTicks = l.Int("burnTicks", 1, 72_000),
                     };
                 }
+                if (item.Has("windShift"))
+                {
+                    var ws = item["windShift"];
+                    ws.OnlyKeys("$comment", "strengthMmPerS", "plumeReachMm", "plumeHalfAngleCd");
+                    if (power.WindUpTicks == 0)
+                    {
+                        throw new DataFormatException(
+                            item.Path + ".windUpTicks: a Wind shift needs a wind-up."
+                        );
+                    }
+                    power.WindShift = new WindShiftRules
+                    {
+                        StrengthMmPerS = ws.Int("strengthMmPerS", 1, 100_000),
+                        PlumeReachMm = ws.Int("plumeReachMm", 0, 1_000_000),
+                        PlumeHalfAngleCd = ws.Int("plumeHalfAngleCd", 0, 8_900),
+                    };
+                }
                 int effects =
                     (power.Rot != null ? 1 : 0)
                     + (writes.Count > 0 ? 1 : 0)
-                    + (power.Lightning != null ? 1 : 0);
+                    + (power.Lightning != null ? 1 : 0)
+                    + (power.WindShift != null ? 1 : 0);
                 if (effects != 1)
                 {
                     throw new DataFormatException(
-                        item.Path + ": a power writes fields, rots wood or strikes, one of them."
+                        item.Path
+                            + ": a power writes fields, rots wood, strikes or shifts wind, one of them."
                     );
                 }
                 list.Add(power);

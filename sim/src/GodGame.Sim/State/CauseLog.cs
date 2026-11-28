@@ -127,12 +127,18 @@ namespace GodGame.Sim
         /// regiment's charge ended. Subject: the regiment; detail: his unit slot; cause: the charge.
         /// </summary>
         RiderThrown = 33,
+
+        /// <summary>
+        /// A Wind shift cast's wind-up finished and its plume began blowing (spec S2 12.4, D9). Subject: the cast's index;
+        /// detail: the cast's heading in centi-degrees; cause: the cast.
+        /// </summary>
+        WindShifted = 34,
     }
 
     /// <summary>The highest <see cref="CauseKind"/> (snapshots reject anything above it).</summary>
     public static class CauseKinds
     {
-        public const CauseKind Last = CauseKind.RiderThrown;
+        public const CauseKind Last = CauseKind.WindShifted;
     }
 
     /// <summary>One entry in the cause log: what, when, and the (up to two) earlier events that caused it.</summary>
@@ -226,7 +232,12 @@ namespace GodGame.Sim
             for (int i = 0; i < _events.Count; i++)
             {
                 var e = _events[i];
-                if (e.Kind != CauseKind.CastFired && e.Kind != CauseKind.CastFizzled)
+                if (
+                    e.Kind != CauseKind.CastFired
+                    && e.Kind != CauseKind.CastFizzled
+                    && e.Kind != CauseKind.LightningStruck
+                    && e.Kind != CauseKind.WindShifted
+                )
                 {
                     continue;
                 }

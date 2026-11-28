@@ -24,6 +24,7 @@ namespace GodGame.Sim
         private readonly Ruleset _rules;
         private readonly MapData _map;
         private readonly Terrain _terrain;
+        private readonly BattlePlan? _plan;
         private readonly RegimentSummary _summary = new RegimentSummary();
 
         private readonly SpecialistExecutor? _specialists;
@@ -43,6 +44,7 @@ namespace GodGame.Sim
         public RegimentOrderSystem(Ruleset rules, Navigation navigation, BattlePlan plan)
             : this(rules, navigation.Map, navigation.Terrain)
         {
+            _plan = plan ?? throw new ArgumentNullException(nameof(plan));
             _specialists = new SpecialistExecutor(rules, navigation, plan, _summary);
             _herds = new HerdSystem(rules, navigation);
             _charges = new Charges(rules, navigation);
@@ -123,7 +125,7 @@ namespace GodGame.Sim
                 }
                 if (type.Projectile != null && type.Projectile.IsStone)
                 {
-                    DecideSiege(world, r, type.Projectile);
+                    DecideSiege(world, r, type.Projectile, tick);
                     continue;
                 }
                 if (type.Projectile != null)
@@ -233,7 +235,7 @@ namespace GodGame.Sim
             if (
                 current >= 0
                 && Targetable(world, r, current)
-                && InRange(world, r, current, projectile, HysteresisMm)
+                && InRange(world, r, current, projectile, HysteresisMm, tick)
             )
             {
                 return;
@@ -242,7 +244,7 @@ namespace GodGame.Sim
             long bestGap = long.MaxValue;
             for (int e = 0; e < world.Regiments.HighWater; e++)
             {
-                if (!Targetable(world, r, e) || !InRange(world, r, e, projectile, 0))
+                if (!Targetable(world, r, e) || !InRange(world, r, e, projectile, 0, tick))
                 {
                     continue;
                 }
@@ -262,14 +264,14 @@ namespace GodGame.Sim
         /// between the stone's minimum range and its range (after wind and height), keeping the current target within the
         /// hysteresis; march otherwise. Engines never fall back: they are too slow to.
         /// </summary>
-        private void DecideSiege(World world, int r, ProjectileRules projectile)
+        private void DecideSiege(World world, int r, ProjectileRules projectile, int tick)
         {
             var army = world.Army;
             int current = army.Order[r] == RegimentOrder.Shoot ? army.Target[r] : -1;
             if (
                 current >= 0
                 && Targetable(world, r, current)
-                && InRange(world, r, current, projectile, HysteresisMm)
+                && InRange(world, r, current, projectile, HysteresisMm, tick)
                 && _summary.Gap(r, current) + HysteresisMm >= projectile.MinRangeMm
             )
             {
@@ -279,7 +281,7 @@ namespace GodGame.Sim
             long bestGap = long.MaxValue;
             for (int e = 0; e < world.Regiments.HighWater; e++)
             {
-                if (!Targetable(world, r, e) || !InRange(world, r, e, projectile, 0))
+                if (!Targetable(world, r, e) || !InRange(world, r, e, projectile, 0, tick))
                 {
                     continue;
                 }
@@ -300,12 +302,22 @@ namespace GodGame.Sim
             int r,
             int target,
             ProjectileRules projectile,
-            int slackMm
+            int slackMm,
+            int tick
         )
         {
             var from = _summary.Centroid[r];
             var to = _summary.Centroid[target];
-            long range = Volleys.RangeMm(projectile, _map, _terrain, from, to);
+            long range = Volleys.RangeMm(
+                projectile,
+                _map,
+                _terrain,
+                from,
+                to,
+                _plan,
+                world.Casts,
+                tick
+            );
             return _summary.GapFrom(from, target) <= range + slackMm;
         }
 

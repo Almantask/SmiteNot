@@ -14,8 +14,8 @@ internal static class PinnedHashes
     /// <summary>World.AppendTo after WorldTests' seed-7 battle with despawns and a reused slot. Re-pinned 2026-11-15 (SimVersion 20: battle-made blockers and the salvo scatter in the hashed state).</summary>
     public const ulong WorldBattleSeed7 = 914820964043008312UL;
 
-    /// <summary>RulesetHash of every file in data/rules (v0, placeholder values; canonical form without $comment), launches.json included. Re-pinned 2026-11-15 (SimVersion 20: the base types, crews, the siege stone, the wreck stamp).</summary>
-    public const ulong RulesV0 = 11644256289627313448UL;
+    /// <summary>RulesetHash of every file in data/rules (v0, placeholder values; canonical form without $comment), launches.json and wind-shift included. Re-pinned 2026-11-28 (SimVersion 23 header-only: wind-shift in powers.json).</summary>
+    public const ulong RulesV0 = 9115521737387850648UL;
 
     /// <summary>data/maps/m1-flat (map hash), data/plans/m1-ten-thousand.json (plan hash) and the world it deploys. Pinned 2026-11-01; the plan and world re-pinned 2026-11-15 (SimVersion 20: siege regiments of 4 engines with their crews, infantry of 132).</summary>
     public const ulong MapM1Flat = 0x59885A55C9609ABBUL;

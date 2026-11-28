@@ -81,5 +81,22 @@ namespace GodGame.Sim.Rules
 
         /// <summary>Lightning v0 (spec S2 12.1): a strike that fells a tree and lights dry fuel; null for others.</summary>
         public LightningRules? Lightning { get; internal set; }
+
+        /// <summary>Wind shift v0 (spec S2 12.4, D9): directional wind circle plus downwind plume; null for others.</summary>
+        public WindShiftRules? WindShift { get; internal set; }
+    }
+
+    /// <summary>
+    /// Wind shift v0 parameters (spec S2 12.4, D9): full <see cref="StrengthMmPerS"/> inside the cast circle along the
+    /// cast's heading, plus a downwind cone widening by <see cref="PlumeHalfAngleCd"/> out to <see cref="PlumeReachMm"/>
+    /// past the circle's downwind edge, fading linearly to zero.
+    /// </summary>
+    public sealed class WindShiftRules
+    {
+        public int StrengthMmPerS { get; internal set; }
+
+        public int PlumeReachMm { get; internal set; }
+
+        public int PlumeHalfAngleCd { get; internal set; }
     }
 }

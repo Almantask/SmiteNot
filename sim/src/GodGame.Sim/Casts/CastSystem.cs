@@ -113,6 +113,20 @@ namespace GodGame.Sim
                 {
                     _lightning.Strike(context, c, cast, states.Event[c]);
                 }
+                if (
+                    cast.Power.WindShift != null
+                    && states.Status[c] == CastStatus.Fired
+                    && tick == (long)cast.Tick + cast.Power.WindUpTicks
+                )
+                {
+                    world.Causes?.Add(
+                        CauseKind.WindShifted,
+                        tick,
+                        c,
+                        cast.HeadingCd,
+                        states.Event[c]
+                    );
+                }
                 if (!fieldStep || states.Status[c] != CastStatus.Fired)
                 {
                     continue;

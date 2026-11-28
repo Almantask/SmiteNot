@@ -19,15 +19,46 @@ namespace GodGame.Sim
             Terrain terrain,
             FixVec2 from,
             FixVec2 to
+        ) => RangeMm(p, map, terrain, from, to, null, null, 0);
+
+        public static long RangeMm(
+            ProjectileRules p,
+            MapData map,
+            Terrain terrain,
+            FixVec2 from,
+            FixVec2 to,
+            BattlePlan? plan,
+            CastStates? casts,
+            int tick
         )
         {
-            long dx = RegimentSummary.Mm(to.X.Raw - from.X.Raw);
-            long dy = RegimentSummary.Mm(to.Y.Raw - from.Y.Raw);
+            long fromX = RegimentSummary.Mm(from.X.Raw);
+            long fromY = RegimentSummary.Mm(from.Y.Raw);
+            long toX = RegimentSummary.Mm(to.X.Raw);
+            long toY = RegimentSummary.Mm(to.Y.Raw);
+            long dx = toX - fromX;
+            long dy = toY - fromY;
             long length = RegimentSummary.Length(dx, dy);
-            long along =
-                length == 0
-                    ? 0
-                    : ((long)map.WindXMmPerS * dx + (long)map.WindYMmPerS * dy) / length;
+            long windX = map.WindXMmPerS;
+            long windY = map.WindYMmPerS;
+            if (WindPlumes.AnyActive(plan, casts, tick))
+            {
+                WindPlumes.WindAt(map, plan, casts, tick, fromX, fromY, out long wx0, out long wy0);
+                WindPlumes.WindAt(
+                    map,
+                    plan,
+                    casts,
+                    tick,
+                    (fromX + toX) / 2,
+                    (fromY + toY) / 2,
+                    out long wx1,
+                    out long wy1
+                );
+                WindPlumes.WindAt(map, plan, casts, tick, toX, toY, out long wx2, out long wy2);
+                windX = (wx0 + wx1 + wx2) / 3;
+                windY = (wy0 + wy1 + wy2) / 3;
+            }
+            long along = length == 0 ? 0 : (windX * dx + windY * dy) / length;
             long factor = 1000 + along * p.WindPermillePerMPerS / 1000;
             factor = System.Math.Max(
                 p.WindClampMinPermille,
@@ -74,6 +105,7 @@ namespace GodGame.Sim
         private readonly MapData _map;
         private readonly Terrain _terrain;
         private readonly Navigation? _navigation;
+        private readonly BattlePlan? _plan;
         private readonly EngineCrews _crews;
         private int[] _crushedBy = new int[0];
         private readonly RegimentSummary _summary = new RegimentSummary();
@@ -102,23 +134,31 @@ namespace GodGame.Sim
         private readonly long _contactMm;
 
         public CombatSystem(Ruleset rules, MapData map, Terrain terrain)
-            : this(rules, map, terrain, null) { }
+            : this(rules, map, terrain, null, null) { }
 
         /// <summary>With navigation, a smashed engine leaves a wreck stamped on the ground (spec S2 2.1, 13.2).</summary>
-        public CombatSystem(Ruleset rules, Navigation navigation)
+        public CombatSystem(Ruleset rules, Navigation navigation, BattlePlan? plan = null)
             : this(
                 rules,
                 (navigation ?? throw new ArgumentNullException(nameof(navigation))).Map,
                 navigation.Terrain,
-                navigation
+                navigation,
+                plan
             ) { }
 
-        private CombatSystem(Ruleset rules, MapData map, Terrain terrain, Navigation? navigation)
+        private CombatSystem(
+            Ruleset rules,
+            MapData map,
+            Terrain terrain,
+            Navigation? navigation,
+            BattlePlan? plan
+        )
         {
             _rules = rules ?? throw new ArgumentNullException(nameof(rules));
             _map = map ?? throw new ArgumentNullException(nameof(map));
             _terrain = terrain ?? throw new ArgumentNullException(nameof(terrain));
             _navigation = navigation;
+            _plan = plan;
             _crews = new EngineCrews(rules);
             var types = rules.UnitTypes;
             _typeRadiusRaw = new long[types.Count];
@@ -433,7 +473,16 @@ namespace GodGame.Sim
                 return;
             }
             var from = _summary.Centroid[r];
-            long range = Volleys.RangeMm(p, _map, _terrain, from, _summary.Centroid[target]);
+            long range = Volleys.RangeMm(
+                p,
+                _map,
+                _terrain,
+                from,
+                _summary.Centroid[target],
+                _plan,
+                world.Casts,
+                context.Tick
+            );
             long gap = _summary.GapFrom(from, target);
             if (range == 0 || gap > range || gap < p.MinRangeMm)
             {
